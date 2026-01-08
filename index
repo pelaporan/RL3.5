@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan RL 3.5 - Kunjungan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 1);
+    }
+    
+    .filter-card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    
+    .chart-bar {
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .chart-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    .chart-bar:hover::before {
+      left: 100%;
+    }
+    
+    .chart-bar:hover {
+      filter: brightness(1.1);
+      transform: scaleY(1.05);
+    }
+    
+    .pulse-dot {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .slide-up {
+      animation: slideUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .stat-number {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .refresh-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .refresh-btn:hover {
+      transform: rotate(180deg);
+    }
+    
+    .loading-spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .progress-bar {
+      transition: width 0.6s ease-out;
+    }
+    
+    .tooltip {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.9);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    
+    .filter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .filter-badge button {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .filter-badge button:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(1.1);
+    }
+    
+    select, input[type="date"], input[type="text"] {
+      transition: all 0.3s ease;
+    }
+    
+    select:focus, input[type="date"]:focus, input[type="text"]:focus {
+      outline: none;
+      ring: 2px;
+      ring-color: #667eea;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .filter-toggle {
+      transition: all 0.3s ease;
+    }
+    
+    .filter-panel-collapsed {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    
+    .filter-panel-expanded {
+      max-height: 1000px;
+      transition: max-height 0.5s ease-in;
+    }
+    
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.5);
+      color: #64748b;
+      border: 2px solid transparent;
+    }
+    
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.8);
+      color: #334155;
+    }
+    
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: white;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .report-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .report-table {
+        font-size: 0.875rem;
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .report-table {
+        font-size: 1rem;
+      }
+    }
+    
+    .report-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 6px;
+      text-align: center;
+      font-weight: 600;
+      border: 1px solid white;
+    }
+    
+    @media (min-width: 640px) {
+      .report-table th {
+        padding: 10px 8px;
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .report-table th {
+        padding: 12px;
+      }
+    }
+    
+    .report-table td {
+      padding: 6px 4px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+    
+    @media (min-width: 640px) {
+      .report-table td {
+        padding: 8px 6px;
+        font-size: 0.875rem;
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .report-table td {
+        padding: 10px 12px;
+        font-size: 1rem;
+      }
+    }
+    
+    .report-table tbody tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+    
+    .report-table tbody tr:hover {
+      background-color: #f3f4f6;
+    }
+    
+    .report-table .total-row {
+      background: linear-gradient(135deg, #dbeafe 0%, #e9d5ff 100%) !important;
+      font-weight: bold;
+    }
+    
+    .report-table .jenis-kegiatan-col {
+      text-align: left;
+      font-weight: 500;
+      color: #374151;
+      max-width: 150px;
+      word-wrap: break-word;
+    }
+    
+    @media (min-width: 640px) {
+      .report-table .jenis-kegiatan-col {
+        max-width: 200px;
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .report-table .jenis-kegiatan-col {
+        max-width: none;
+      }
+    }
+    
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .table-scroll-container {
+      overflow-y: auto;
+    }
+    
+    .table-scroll-container.rows-10 {
+      max-height: 520px;
+    }
+    
+    .table-scroll-container.rows-15 {
+      max-height: 740px;
+    }
+    
+    .table-scroll-container.rows-all {
+      max-height: none;
+    }
+    
+    .table-scroll-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .table-scroll-container::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .table-scroll-container::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+    
+    .table-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #5568d3 0%, #653a8d 100%);
+    }
+    
+    .rekap-table-scroll {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    
+    .rekap-table-scroll.rows-10 {
+      max-height: 450px;
+    }
+    
+    .rekap-table-scroll.rows-20 {
+      max-height: 650px;
+    }
+    
+    .rekap-table-scroll.rows-30 {
+      max-height: 850px;
+    }
+    
+    .rekap-table-scroll.rows-40 {
+      max-height: 1050px;
+    }
+    
+    .rekap-table-scroll.rows-all {
+      max-height: none;
+    }
+    
+    .rekap-table-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .rekap-table-scroll::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .rekap-table-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+    }
+    
+    .rekap-table-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #5568d3 0%, #653a8d 100%);
+    }
+    
+    .stat-card-border {
+      border-left: 4px solid;
+      border-radius: 0.5rem;
+    }
+    
+    .icon-box {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 28px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div class="w-full h-full gradient-bg">
+   <div class="w-full mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 py-4 sm:py-6"><!-- Header -->
+    <div class="slide-up mb-4 sm:mb-6" style="animation-delay: 0.1s;">
+     <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-2xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+       <div class="flex items-start gap-3 sm:gap-4">
+        <div class="icon-box bg-gradient-to-br from-purple-500 to-indigo-600 flex-shrink-0">
+         📊
+        </div>
+        <div>
+         <div class="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
+          <h1 id="dashboard-title" class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 bg-clip-text text-transparent">Laporan RL 3.5 - Kunjungan</h1>
+          <div class="pulse-dot w-2 h-2 sm:w-3 sm:h-3 bg-green-400 rounded-full flex-shrink-0"></div>
+         </div>
+         <p id="subtitle" class="text-sm sm:text-base lg:text-lg xl:text-xl text-gray-700 font-medium">Analisis Data Kunjungan Pasien Real-Time</p>
+        </div>
+       </div>
+       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+        <div class="flex items-center gap-2 bg-gradient-to-r from-purple-100 to-blue-100 px-3 sm:px-4 py-2 rounded-xl"><span class="text-xs sm:text-sm font-semibold text-purple-700" id="last-update">Memuat...</span>
+        </div><button onclick="fetchData()" class="refresh-btn bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white p-2 sm:p-3 rounded-xl shadow-lg">
+         <svg id="refresh-icon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+         </svg></button>
+       </div>
+      </div>
+      <p id="refresh-info" class="text-xs sm:text-sm text-gray-600 mt-3 sm:mt-4 flex items-center gap-2"><span class="text-base sm:text-lg">⏱️</span> <span>Data diperbarui otomatis setiap 10 menit</span></p>
+     </div>
+    </div><!-- Tab Navigation -->
+    <div class="filter-card rounded-2xl p-3 sm:p-4 shadow-xl mb-4 sm:mb-6 slide-up" style="animation-delay: 0.15s;">
+     <div class="flex gap-2 overflow-x-auto scrollbar-hide"><button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-bold transition whitespace-nowrap text-sm sm:text-base shadow-lg"> <span class="text-lg sm:text-xl mr-2">📊</span> Dashboard </button> <button onclick="switchTab('laporan')" id="tab-laporan" class="tab-btn px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-bold transition whitespace-nowrap text-sm sm:text-base shadow-lg"> <span class="text-lg sm:text-xl mr-2">📋</span> Laporan RL 3.5 </button> <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-bold transition whitespace-nowrap text-sm sm:text-base shadow-lg"> <span class="text-lg sm:text-xl mr-2">📈</span> Rekap Bulanan </button>
+     </div>
+    </div><!-- Filter Panel -->
+    <div class="filter-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl mb-4 sm:mb-6 slide-up" style="animation-delay: 0.2s;">
+     <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2 sm:gap-3"><span class="text-xl sm:text-2xl">🔍</span>
+       <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">Filter Data</h2>
+      </div><button onclick="toggleFilterPanel()" id="filter-toggle-btn" class="text-purple-600 hover:text-purple-700 font-semibold text-xs sm:text-sm flex items-center gap-2"> <span id="filter-toggle-text">Sembunyikan</span>
+       <svg id="filter-toggle-icon" class="w-4 h-4 sm:w-5 sm:h-5 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+       </svg></button>
+     </div>
+     <div id="filter-panel" class="filter-panel-expanded">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mb-4"><!-- Periode Filter -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📅 Periode</label> <select id="filter-periode" onchange="handlePeriodeChange()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Periode</option> <option value="hari-ini">Hari Ini</option> <option value="7-hari">7 Hari Terakhir</option> <option value="30-hari">30 Hari Terakhir</option> <option value="bulan-ini">Bulan Ini</option> <option value="custom">Custom Range</option> </select>
+       </div><!-- Filter Bulan -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📆 Filter Bulan</label> <select id="filter-bulan" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Bulan</option> </select>
+       </div><!-- Tanggal Mulai -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📆 Tanggal Mulai</label> <input type="date" id="filter-start-date" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+       </div><!-- Tanggal Akhir -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📆 Tanggal Akhir</label> <input type="date" id="filter-end-date" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+       </div><!-- Asal Pasien Filter -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">🏘️ Asal Pasien</label> <select id="filter-asal" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Asal</option> <option value="DALAM KABUPATEN">Dalam Kabupaten</option> <option value="LUAR KABUPATEN">Luar Kabupaten</option> </select>
+       </div><!-- Pelayanan Filter -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">🏥 Pelayanan</label> <select id="filter-pelayanan" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Pelayanan</option> </select>
+       </div><!-- Jenis Kegiatan Filter -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📋 Jenis Kegiatan</label> <select id="filter-kegiatan" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Jenis Kegiatan</option> </select>
+       </div><!-- Jenis Kelamin Filter -->
+       <div><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">👤 Jenis Kelamin</label> <select id="filter-gender" onchange="applyFilters()" class="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua</option> <option value="L">Laki-laki</option> <option value="P">Perempuan</option> </select>
+       </div>
+      </div><!-- Active Filters & Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pt-4 border-t border-gray-200">
+       <div class="flex flex-wrap gap-2" id="active-filters"><!-- Active filter badges will appear here -->
+       </div>
+       <div class="flex gap-2"><button onclick="resetFilters()" class="px-4 sm:px-5 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition text-xs sm:text-sm"> 🔄 Reset </button> <button onclick="applyFilters()" class="px-4 sm:px-5 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white rounded-xl font-semibold transition text-xs sm:text-sm shadow-lg"> ✓ Terapkan Filter </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Loading State -->
+    <div id="loading-state" class="text-center py-20">
+     <div class="loading-spinner mx-auto mb-4"></div>
+     <p class="text-white text-base sm:text-lg font-semibold">Memuat data dari Google Sheet...</p>
+    </div><!-- Main Content -->
+    <div id="main-content" style="display: none;"><!-- Dashboard Tab -->
+     <div id="dashboard-content" class="tab-content active"><!-- Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-4 sm:mb-6 lg:mb-8">
+       <div class="glass-card stat-card-border rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.3s; border-left-color: #667eea;">
+        <div class="flex items-center justify-between">
+         <div class="flex-1">
+          <p class="text-gray-600 font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Total Kunjungan</p>
+          <h2 id="total-visits" class="text-2xl sm:text-3xl lg:text-4xl font-bold stat-number mb-2">0</h2><span class="text-xs font-medium px-2 py-1 bg-purple-100 text-purple-700 rounded-full">Terfilter</span>
+         </div>
+         <div class="icon-box bg-gradient-to-br from-purple-100 to-indigo-100 flex-shrink-0 ml-2">
+          👥
+         </div>
+        </div>
+       </div>
+       <div class="glass-card stat-card-border rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.4s; border-left-color: #3b82f6;">
+        <div class="flex items-center justify-between">
+         <div class="flex-1">
+          <p class="text-gray-600 font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Dalam Kabupaten</p>
+          <h2 id="dalam-kab" class="text-2xl sm:text-3xl lg:text-4xl font-bold text-blue-600 mb-2">0</h2>
+          <div class="w-full bg-gray-200 rounded-full h-2 sm:h-2.5">
+           <div id="dalam-progress" class="progress-bar bg-gradient-to-r from-blue-500 to-blue-600 h-2 sm:h-2.5 rounded-full" style="width: 0%"></div>
+          </div>
+          <p id="dalam-percent" class="text-xs text-gray-500 mt-1">0% dari total</p>
+         </div>
+         <div class="icon-box bg-gradient-to-br from-blue-100 to-cyan-100 flex-shrink-0 ml-2">
+          🏘️
+         </div>
+        </div>
+       </div>
+       <div class="glass-card stat-card-border rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.5s; border-left-color: #8b5cf6;">
+        <div class="flex items-center justify-between">
+         <div class="flex-1">
+          <p class="text-gray-600 font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Luar Kabupaten</p>
+          <h2 id="luar-kab" class="text-2xl sm:text-3xl lg:text-4xl font-bold text-purple-600 mb-2">0</h2>
+          <div class="w-full bg-gray-200 rounded-full h-2 sm:h-2.5">
+           <div id="luar-progress" class="progress-bar bg-gradient-to-r from-purple-500 to-purple-600 h-2 sm:h-2.5 rounded-full" style="width: 0%"></div>
+          </div>
+          <p id="luar-percent" class="text-xs text-gray-500 mt-1">0% dari total</p>
+         </div>
+         <div class="icon-box bg-gradient-to-br from-purple-100 to-pink-100 flex-shrink-0 ml-2">
+          🌍
+         </div>
+        </div>
+       </div>
+       <div class="glass-card stat-card-border rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.6s; border-left-color: #10b981;">
+        <div class="flex items-center justify-between">
+         <div class="flex-1">
+          <p class="text-gray-600 font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Rata-rata/Hari</p>
+          <h2 id="avg-per-day" class="text-2xl sm:text-3xl lg:text-4xl font-bold text-emerald-600 mb-2">0</h2><span id="trend-indicator" class="text-xs font-medium px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full">Data Aktif</span>
+         </div>
+         <div class="icon-box bg-gradient-to-br from-emerald-100 to-teal-100 flex-shrink-0 ml-2">
+          📊
+         </div>
+        </div>
+       </div>
+      </div><!-- Charts Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6 lg:mb-8"><!-- Kunjungan per Tanggal -->
+       <div class="xl:col-span-2 glass-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.7s;">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3">
+         <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">📅 Kunjungan per Tanggal</h2>
+         <div class="flex gap-3 sm:gap-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+           <div class="w-3 h-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded"></div><span class="text-gray-600 font-medium">Dalam Kab</span>
+          </div>
+          <div class="flex items-center gap-2">
+           <div class="w-3 h-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded"></div><span class="text-gray-600 font-medium">Luar Kab</span>
+          </div>
+         </div>
+        </div>
+        <div id="date-chart" class="space-y-3 sm:space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+       </div><!-- Gender Distribution -->
+       <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.8s;">
+        <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">👥 Distribusi Gender</h2>
+        <div class="flex items-center justify-center mb-4 sm:mb-6">
+         <div class="relative w-40 h-40 sm:w-48 sm:h-48 lg:w-56 lg:h-56">
+          <svg viewbox="0 0 100 100" class="transform -rotate-90"><circle cx="50" cy="50" r="35" fill="none" stroke="#f3f4f6" stroke-width="10" /> <circle id="male-arc" cx="50" cy="50" r="35" fill="none" stroke="url(#blueGradient)" stroke-width="10" stroke-dasharray="0 220" stroke-linecap="round" /> <circle id="female-arc" cx="50" cy="50" r="35" fill="none" stroke="url(#pinkGradient)" stroke-width="10" stroke-dasharray="0 220" stroke-linecap="round" /> <defs>
+            <lineargradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+             <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+             <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+            </lineargradient>
+            <lineargradient id="pinkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+             <stop offset="0%" style="stop-color:#ec4899;stop-opacity:1" />
+             <stop offset="100%" style="stop-color:#db2777;stop-opacity:1" />
+            </lineargradient>
+           </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+           <p class="text-2xl sm:text-3xl lg:text-4xl font-bold stat-number" id="total-gender">0</p>
+           <p class="text-xs sm:text-sm text-gray-500">Total</p>
+          </div>
+         </div>
+        </div>
+        <div class="space-y-3">
+         <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+          <div class="flex items-center gap-2">
+           <div class="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-700 rounded-full"></div><span class="text-gray-700 font-medium text-sm sm:text-base">Laki-laki</span>
+          </div>
+          <div class="text-right">
+           <p id="male-count" class="font-bold text-blue-700 text-base sm:text-lg lg:text-xl">0</p>
+           <p id="male-percent" class="text-xs text-gray-500">0%</p>
+          </div>
+         </div>
+         <div class="flex items-center justify-between p-3 bg-pink-50 rounded-xl">
+          <div class="flex items-center gap-2">
+           <div class="w-4 h-4 bg-gradient-to-r from-pink-500 to-pink-700 rounded-full"></div><span class="text-gray-700 font-medium text-sm sm:text-base">Perempuan</span>
+          </div>
+          <div class="text-right">
+           <p id="female-count" class="font-bold text-pink-700 text-base sm:text-lg lg:text-xl">0</p>
+           <p id="female-percent" class="text-xs text-gray-500">0%</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Detailed Table -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up" style="animation-delay: 0.9s;">
+       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3 sm:gap-4">
+        <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">📋 Detail Kunjungan</h2>
+        <div class="flex items-center gap-2"><input type="text" id="search-input" placeholder="Cari data..." class="px-3 py-2 sm:px-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-xs sm:text-sm flex-1 sm:flex-none sm:w-auto"> <button onclick="searchTable()" class="bg-gradient-to-r from-purple-500 to-indigo-600 text-white px-3 py-2 sm:px-4 rounded-xl hover:from-purple-600 hover:to-indigo-700 transition text-xs sm:text-sm font-medium shadow-lg"> 🔍 </button>
+        </div>
+       </div>
+       <div class="overflow-x-auto rounded-xl -mx-4 sm:mx-0">
+        <div class="inline-block min-w-full align-middle">
+         <div class="overflow-hidden">
+          <table class="min-w-full">
+           <thead>
+            <tr class="bg-gradient-to-r from-purple-500 to-indigo-600 text-white">
+             <th class="text-left py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">Tanggal</th>
+             <th class="text-left py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">Pelayanan</th>
+             <th class="text-left py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base hidden lg:table-cell">Jenis Kegiatan</th>
+             <th class="text-left py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">Asal</th>
+             <th class="text-center py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">👨</th>
+             <th class="text-center py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">👩</th>
+             <th class="text-center py-3 px-2 sm:py-4 sm:px-4 font-semibold text-xs sm:text-sm lg:text-base">Total</th>
+            </tr>
+           </thead>
+           <tbody id="data-table">
+           </tbody>
+          </table>
+         </div>
+        </div>
+       </div>
+       <div id="table-footer" class="mt-3 sm:mt-4 text-center text-xs sm:text-sm text-gray-500">
+        Menampilkan <span id="showing-count" class="font-bold">0</span> dari <span id="total-count" class="font-bold">0</span> data
+       </div>
+      </div>
+     </div><!-- End Dashboard Tab --> <!-- Laporan RL 3.5 Tab -->
+     <div id="laporan-content" class="tab-content">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up">
+       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3 sm:gap-4">
+        <div>
+         <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">📋 Laporan RL 3.5 - Kunjungan</h2>
+         <p class="text-xs sm:text-sm text-gray-600">Rekapitulasi kunjungan berdasarkan jenis kegiatan dan asal pasien</p>
+        </div><button onclick="exportToExcel()" class="w-full sm:w-auto bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2 text-sm sm:text-base shadow-lg"> 📥 Export Excel </button>
+       </div><!-- Filter Jumlah Baris -->
+       <div class="mb-4"><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📊 Jumlah Baris</label> <select id="rl35-rows-filter" onchange="generateRL35Report()" class="px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="10">10 Baris</option> <option value="15">15 Baris</option> <option value="all">Semua Data</option> </select>
+       </div>
+       <div class="overflow-x-auto rounded-xl -mx-4 sm:mx-0">
+        <div class="inline-block min-w-full align-middle">
+         <div class="overflow-hidden">
+          <div id="rl35-table-container" class="table-scroll-container">
+           <table class="report-table min-w-full" id="rl35-table">
+            <thead style="position: sticky; top: 0; z-index: 10;">
+             <tr>
+              <th rowspan="2" class="align-middle text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">No</th>
+              <th rowspan="2" class="align-middle text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3 cursor-pointer hover:bg-purple-700" onclick="sortRL35Table('jenis')">Jenis Kegiatan <span id="sort-jenis-icon">↕️</span></th>
+              <th colspan="2" class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">DALAM KABUPATEN</th>
+              <th colspan="2" class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">LUAR KABUPATEN</th>
+              <th rowspan="2" class="align-middle text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3 cursor-pointer hover:bg-purple-700" onclick="sortRL35Table('total')">Grand Total <span id="sort-total-icon">↕️</span></th>
+             </tr>
+             <tr>
+              <th class="text-xs sm:text-sm px-2 sm:px-3 py-2">L</th>
+              <th class="text-xs sm:text-sm px-2 sm:px-3 py-2">P</th>
+              <th class="text-xs sm:text-sm px-2 sm:px-3 py-2">L</th>
+              <th class="text-xs sm:text-sm px-2 sm:px-3 py-2">P</th>
+             </tr>
+            </thead>
+            <tbody id="rl35-body"><!-- Data will be populated here -->
+            </tbody>
+           </table>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="mt-3 sm:mt-4 text-xs sm:text-sm text-gray-600">
+        <p>💡 <strong>Catatan:</strong> Data laporan ini mengikuti filter yang Anda terapkan di atas</p>
+        <p class="mt-2">Menampilkan <span id="rl35-showing-count" class="font-bold">0</span> dari <span id="rl35-total-count" class="font-bold">0</span> data</p>
+       </div>
+      </div>
+     </div><!-- End Laporan Tab --> <!-- Rekap Pelayanan Bulanan Tab -->
+     <div id="rekap-content" class="tab-content">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl slide-up">
+       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3 sm:gap-4">
+        <div>
+         <h2 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">📈 Rekap Pelayanan Bulanan</h2>
+         <p class="text-xs sm:text-sm text-gray-600">Rekapitulasi pelayanan kesehatan per bulan</p>
+        </div><button onclick="exportRekapToExcel()" class="w-full sm:w-auto bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2 text-sm sm:text-base shadow-lg"> 📥 Export Excel </button>
+       </div><!-- Filter Jumlah Baris untuk Rekap -->
+       <div class="mb-6"><label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">📊 Jumlah Baris</label> <select id="rekap-rows-filter" onchange="generateRekapReport()" class="px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="10">10 Baris</option> <option value="20">20 Baris</option> <option value="30">30 Baris</option> <option value="40">40 Baris</option> <option value="all">Semua Data</option> </select>
+       </div><!-- Filter Tanggal Rekap (Independent) -->
+       <div class="mb-6 p-4 bg-purple-50 rounded-xl border-2 border-purple-200">
+        <h3 class="text-sm font-bold text-purple-800 mb-3">📅 Filter Tanggal Rekap</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+         <div><label class="block text-xs font-semibold text-gray-700 mb-1">Periode/Bulan</label> <select id="rekap-filter-bulan" onchange="applyRekapFilters()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"> <option value="">Semua Periode</option> </select>
+         </div>
+         <div><label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Mulai</label> <input type="date" id="rekap-filter-start" onchange="applyRekapFilters()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+         </div>
+         <div><label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal Akhir</label> <input type="date" id="rekap-filter-end" onchange="applyRekapFilters()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+         </div>
+        </div>
+        <div class="flex gap-2 mt-3"><button onclick="resetRekapFilters()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition text-xs"> 🔄 Reset Filter </button> <button onclick="applyRekapFilters()" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg font-semibold transition text-xs shadow-lg"> ✓ Terapkan </button>
+        </div>
+       </div>
+       <div class="overflow-x-auto rounded-xl -mx-4 sm:mx-0">
+        <div class="inline-block min-w-full align-middle">
+         <div class="overflow-hidden">
+          <div id="rekap-table-container" class="rekap-table-scroll rows-10">
+           <table class="report-table min-w-full" id="rekap-table">
+            <thead style="position: sticky; top: 0; z-index: 10;">
+             <tr>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">No</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Periode</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Pelayanan</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Jenis Kegiatan</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Jumlah Hari Buka</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Jumlah Hari Tutup</th>
+              <th class="text-xs sm:text-sm lg:text-base px-2 sm:px-3 py-2 sm:py-3">Total Hari Sebulan</th>
+             </tr>
+            </thead>
+            <tbody id="rekap-body"><!-- Data will be populated here -->
+            </tbody>
+           </table>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="mt-3 sm:mt-4 text-xs sm:text-sm text-gray-600">
+        <p>💡 <strong>Catatan:</strong> Data rekap pelayanan kesehatan berdasarkan bulan</p>
+        <p class="mt-2">Menampilkan <span id="rekap-showing-count" class="font-bold">0</span> dari <span id="rekap-total-count" class="font-bold">0</span> data</p>
+       </div>
+      </div>
+     </div><!-- End Rekap Tab -->
+    </div>
+   </div>
+  </div>
+  <div id="tooltip" class="tooltip"></div>
+  <script>
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRRncyAUnPbkmoJjV_ce6Vc7q9YR-xTy3PgCI5FvJCe2rYEjCXyPvnhoDv5NxMSNVYfPLbKPTkBJPmS/pub?gid=63044132&single=true&output=csv';
+    const REKAP_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRRncyAUnPbkmoJjV_ce6Vc7q9YR-xTy3PgCI5FvJCe2rYEjCXyPvnhoDv5NxMSNVYfPLbKPTkBJPmS/pub?gid=1367680401&single=true&output=csv';
+    let allData = [];
+    let filteredData = [];
+    let searchFilteredData = [];
+    let rekapData = [];
+    let filteredRekapData = [];
+    let autoRefreshInterval;
+    let filterPanelExpanded = true;
+    let currentTab = 'dashboard';
+    let rl35SortColumn = 'jenis';
+    let rl35SortDirection = 'asc';
+    let rl35ReportData = [];
+
+    const defaultConfig = {
+      dashboard_title: 'Laporan RL 3.5 - Kunjungan',
+      subtitle: 'Analisis Data Kunjungan Pasien Real-Time',
+      refresh_info: 'Data diperbarui otomatis setiap 10 menit',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      accent_color: '#f093fb',
+      text_color: '#1f2937'
+    };
+
+    // Parse CSV data
+    function parseCSV(csv) {
+      const lines = csv.trim().split('\n');
+      const headers = lines[0].split(',').map(h => h.trim());
+      const data = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.trim());
+        if (values.length === headers.length) {
+          const row = {};
+          headers.forEach((header, index) => {
+            row[header] = values[index];
+          });
+          data.push(row);
+        }
+      }
+      return data;
+    }
+
+    // Parse date from DD/MM/YYYY format
+    function parseDate(dateStr) {
+      const [day, month, year] = dateStr.split('/');
+      return new Date(year, month - 1, day);
+    }
+
+    // Format date to DD/MM/YYYY
+    function formatDate(date) {
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    // Switch tabs
+    function switchTab(tabName) {
+      currentTab = tabName;
+      
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`${tabName}-content`).classList.add('active');
+      
+      // If switching to laporan, generate the report
+      if (tabName === 'laporan') {
+        generateRL35Report();
+      }
+      
+      // If switching to rekap, generate the report
+      if (tabName === 'rekap') {
+        generateRekapReport();
+      }
+    }
+
+    // Generate RL 3.5 Report
+    function generateRL35Report() {
+      const reportData = {};
+      const pelayananByJenis = {}; // To track pelayanan per jenis kegiatan
+      
+      // Process filtered data - use filteredData or searchFilteredData
+      const dataToProcess = searchFilteredData.length > 0 ? searchFilteredData : filteredData;
+      
+      dataToProcess.forEach(item => {
+        const jenis = item.jenisKegiatan;
+        if (!reportData[jenis]) {
+          reportData[jenis] = {
+            dalamL: 0,
+            dalamP: 0,
+            luarL: 0,
+            luarP: 0
+          };
+          pelayananByJenis[jenis] = new Set();
+        }
+        
+        // Track unique pelayanan for this jenis kegiatan
+        pelayananByJenis[jenis].add(item.pelayanan);
+        
+        const isDalam = item.asal.includes('DALAM');
+        const isLaki = item.gender === 'L';
+        
+        if (isDalam && isLaki) {
+          reportData[jenis].dalamL += item.total;
+        } else if (isDalam && !isLaki) {
+          reportData[jenis].dalamP += item.total;
+        } else if (!isDalam && isLaki) {
+          reportData[jenis].luarL += item.total;
+        } else {
+          reportData[jenis].luarP += item.total;
+        }
+      });
+      
+      // Get filter periode or bulan to calculate rata-rata
+      const filterBulan = document.getElementById('filter-bulan').value;
+      const filterPeriode = document.getElementById('filter-periode').value;
+      
+      // Determine which month/period to use for rata-rata calculation
+      let targetPeriodes = [];
+      
+      if (filterBulan) {
+        // If specific month selected, use it
+        const [year, month] = filterBulan.split('-');
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const monthName = monthNames[parseInt(month) - 1];
+        targetPeriodes.push(`${monthName} ${year}`);
+      } else if (filterPeriode === 'bulan-ini') {
+        // If "bulan ini" selected
+        const today = new Date();
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const monthName = monthNames[today.getMonth()];
+        targetPeriodes.push(`${monthName} ${today.getFullYear()}`);
+      } else {
+        // If no specific filter, get all unique months from the data
+        const monthYearSet = new Set();
+        dataToProcess.forEach(item => {
+          const date = parseDate(item.tanggal);
+          const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const monthName = monthNames[date.getMonth()];
+          monthYearSet.add(`${monthName} ${date.getFullYear()}`);
+        });
+        targetPeriodes = Array.from(monthYearSet);
+      }
+      
+      // Convert to array and add grand total for each row
+      rl35ReportData = Object.keys(reportData).map(jenis => {
+        const data = reportData[jenis];
+        const grandTotal = data.dalamL + data.dalamP + data.luarL + data.luarP;
+        
+        // Calculate rata-rata based on rekap data
+        let totalHariBuka = 0;
+        let countPelayanan = 0;
+        
+        // Get all pelayanan for this jenis kegiatan
+        const pelayananList = Array.from(pelayananByJenis[jenis]);
+        
+        // For each pelayanan and each target periode, get hari buka
+        targetPeriodes.forEach(periode => {
+          pelayananList.forEach(pelayanan => {
+            const rekapItem = rekapData.find(r => 
+              r.periode.trim() === periode.trim() && 
+              r.pelayanan.trim() === pelayanan.trim() &&
+              r.jenisKegiatan.trim() === jenis.trim()
+            );
+            
+            if (rekapItem && rekapItem.hariBuka > 0) {
+              totalHariBuka += rekapItem.hariBuka;
+              countPelayanan++;
+            }
+          });
+        });
+        
+        // Calculate average hari buka
+        const avgHariBuka = countPelayanan > 0 ? totalHariBuka / countPelayanan : 0;
+        
+        // Calculate rata-rata kunjungan per hari
+        const rataRataPerHari = avgHariBuka > 0 ? (grandTotal / avgHariBuka) : 0;
+        
+        return {
+          jenis: jenis,
+          dalamL: data.dalamL,
+          dalamP: data.dalamP,
+          luarL: data.luarL,
+          luarP: data.luarP,
+          grandTotal: grandTotal,
+          rataRataPerHari: rataRataPerHari,
+          hariBuka: avgHariBuka
+        };
+      });
+      
+      // Sort the data
+      sortRL35Data();
+      
+      // Update container class based on selected rows
+      const rowsLimit = document.getElementById('rl35-rows-filter').value;
+      const container = document.getElementById('rl35-table-container');
+      container.className = `table-scroll-container rows-${rowsLimit}`;
+      
+      // Display all data (no slicing)
+      let displayData = [...rl35ReportData];
+      
+      // Calculate totals
+      let totalDalamL = 0, totalDalamP = 0, totalLuarL = 0, totalLuarP = 0;
+      let totalGrandTotal = 0;
+      let totalHariBuka = 0;
+      let countHariBuka = 0;
+      
+      // Generate table rows with numbering
+      const rows = displayData.map((item, index) => {
+        totalDalamL += item.dalamL;
+        totalDalamP += item.dalamP;
+        totalLuarL += item.luarL;
+        totalLuarP += item.luarP;
+        totalGrandTotal += item.grandTotal;
+        
+        if (item.hariBuka > 0) {
+          totalHariBuka += item.hariBuka;
+          countHariBuka++;
+        }
+        
+        const bgColor = index % 2 === 0 ? '#f9fafb' : '#ffffff';
+        
+        return `
+          <tr style="background-color: ${bgColor};">
+            <td class="text-center font-semibold text-gray-700">${index + 1}</td>
+            <td class="jenis-kegiatan-col">${item.jenis}</td>
+            <td>${item.dalamL}</td>
+            <td>${item.dalamP}</td>
+            <td>${item.luarL}</td>
+            <td>${item.luarP}</td>
+            <td><strong>${item.grandTotal}</strong></td>
+          </tr>
+        `;
+      });
+      
+      // Calculate average hari buka
+      const avgHariBuka = countHariBuka > 0 ? (totalHariBuka / countHariBuka) : 0;
+      
+      // Calculate rata-rata kunjungan per hari buka
+      const rataRataKunjunganPerHari = avgHariBuka > 0 ? (totalGrandTotal / avgHariBuka) : 0;
+      
+      // Add total row
+      rows.push(`
+        <tr class="total-row">
+          <td></td>
+          <td class="jenis-kegiatan-col"><strong>TOTAL</strong></td>
+          <td><strong>${totalDalamL}</strong></td>
+          <td><strong>${totalDalamP}</strong></td>
+          <td><strong>${totalLuarL}</strong></td>
+          <td><strong>${totalLuarP}</strong></td>
+          <td><strong>${totalGrandTotal}</strong></td>
+        </tr>
+      `);
+      
+      // Add rata-rata hari buka row (editable)
+      rows.push(`
+        <tr style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important; font-weight: bold;">
+          <td></td>
+          <td class="jenis-kegiatan-col"><strong>RATA-RATA HARI PELAYANAN BUKA</strong></td>
+          <td colspan="5" class="text-center">
+            <div class="flex items-center justify-center gap-3">
+              <input type="number" 
+                     id="avg-hari-buka-input" 
+                     value="${avgHariBuka.toFixed(2)}" 
+                     min="0" 
+                     step="0.01"
+                     oninput="updateRataRataKunjungan(${totalGrandTotal})"
+                     class="w-32 px-3 py-2 text-center border-2 border-green-600 rounded-lg font-bold text-green-700 text-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                     style="background: white;">
+              <span class="text-lg font-bold text-green-700">hari</span>
+            </div>
+          </td>
+        </tr>
+      `);
+      
+      // Calculate rata-rata per kolom
+      const rataRataDalamL = avgHariBuka > 0 ? (totalDalamL / avgHariBuka) : 0;
+      const rataRataDalamP = avgHariBuka > 0 ? (totalDalamP / avgHariBuka) : 0;
+      const rataRataLuarL = avgHariBuka > 0 ? (totalLuarL / avgHariBuka) : 0;
+      const rataRataLuarP = avgHariBuka > 0 ? (totalLuarP / avgHariBuka) : 0;
+      
+      // Add rata-rata kunjungan per hari row (auto-calculated with detailed columns)
+      rows.push(`
+        <tr style="background: linear-gradient(135deg, #dbeafe 0%, #e9d5ff 100%) !important; font-weight: bold;">
+          <td></td>
+          <td class="jenis-kegiatan-col"><strong>RATA-RATA KUNJUNGAN PER HARI BUKA</strong></td>
+          <td class="text-center" style="color: #1e40af;">
+            <strong id="rata-rata-dalam-l">${rataRataDalamL.toFixed(2)}</strong>
+          </td>
+          <td class="text-center" style="color: #1e40af;">
+            <strong id="rata-rata-dalam-p">${rataRataDalamP.toFixed(2)}</strong>
+          </td>
+          <td class="text-center" style="color: #7c3aed;">
+            <strong id="rata-rata-luar-l">${rataRataLuarL.toFixed(2)}</strong>
+          </td>
+          <td class="text-center" style="color: #7c3aed;">
+            <strong id="rata-rata-luar-p">${rataRataLuarP.toFixed(2)}</strong>
+          </td>
+          <td class="text-center" style="font-size: 1.1em; color: #059669;">
+            <strong id="rata-rata-grand-total">${rataRataKunjunganPerHari.toFixed(2)}</strong>
+          </td>
+        </tr>
+      `);
+      
+      document.getElementById('rl35-body').innerHTML = rows.join('');
+      
+      // Update showing count
+      document.getElementById('rl35-showing-count').textContent = displayData.length;
+      document.getElementById('rl35-total-count').textContent = rl35ReportData.length;
+    }
+    
+    // Sort RL35 data
+    function sortRL35Data() {
+      if (rl35SortColumn === 'jenis') {
+        rl35ReportData.sort((a, b) => {
+          if (rl35SortDirection === 'asc') {
+            return a.jenis.localeCompare(b.jenis);
+          } else {
+            return b.jenis.localeCompare(a.jenis);
+          }
+        });
+      } else if (rl35SortColumn === 'total') {
+        rl35ReportData.sort((a, b) => {
+          if (rl35SortDirection === 'asc') {
+            return a.grandTotal - b.grandTotal;
+          } else {
+            return b.grandTotal - a.grandTotal;
+          }
+        });
+      }
+    }
+    
+    // Update rata-rata kunjungan based on input hari buka
+    function updateRataRataKunjungan(totalGrandTotal) {
+      const hariBukaInput = document.getElementById('avg-hari-buka-input');
+      
+      const hariBuka = parseFloat(hariBukaInput.value) || 0;
+      
+      // Get individual totals from the report data
+      let totalDalamL = 0, totalDalamP = 0, totalLuarL = 0, totalLuarP = 0;
+      rl35ReportData.forEach(item => {
+        totalDalamL += item.dalamL;
+        totalDalamP += item.dalamP;
+        totalLuarL += item.luarL;
+        totalLuarP += item.luarP;
+      });
+      
+      // Calculate rata-rata for each column
+      const rataRataDalamL = hariBuka > 0 ? (totalDalamL / hariBuka).toFixed(2) : '0.00';
+      const rataRataDalamP = hariBuka > 0 ? (totalDalamP / hariBuka).toFixed(2) : '0.00';
+      const rataRataLuarL = hariBuka > 0 ? (totalLuarL / hariBuka).toFixed(2) : '0.00';
+      const rataRataLuarP = hariBuka > 0 ? (totalLuarP / hariBuka).toFixed(2) : '0.00';
+      const rataRataGrandTotal = hariBuka > 0 ? (totalGrandTotal / hariBuka).toFixed(2) : '0.00';
+      
+      // Update all rata-rata displays
+      document.getElementById('rata-rata-dalam-l').textContent = rataRataDalamL;
+      document.getElementById('rata-rata-dalam-p').textContent = rataRataDalamP;
+      document.getElementById('rata-rata-luar-l').textContent = rataRataLuarL;
+      document.getElementById('rata-rata-luar-p').textContent = rataRataLuarP;
+      document.getElementById('rata-rata-grand-total').textContent = rataRataGrandTotal;
+    }
+    
+    // Sort RL35 table by column
+    function sortRL35Table(column) {
+      // Toggle direction if same column, otherwise reset to ascending
+      if (rl35SortColumn === column) {
+        rl35SortDirection = rl35SortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        rl35SortColumn = column;
+        rl35SortDirection = 'asc';
+      }
+      
+      // Update sort icons
+      document.getElementById('sort-jenis-icon').textContent = '↕️';
+      document.getElementById('sort-total-icon').textContent = '↕️';
+      
+      if (column === 'jenis') {
+        document.getElementById('sort-jenis-icon').textContent = rl35SortDirection === 'asc' ? '↑' : '↓';
+      } else if (column === 'total') {
+        document.getElementById('sort-total-icon').textContent = rl35SortDirection === 'asc' ? '↑' : '↓';
+      }
+      
+      generateRL35Report();
+    }
+
+    // Export to Excel (simulated as CSV download)
+    function exportToExcel() {
+      const table = document.getElementById('rl35-table');
+      let csv = [];
+      
+      // Get headers
+      const headerRows = table.querySelectorAll('thead tr');
+      headerRows.forEach(row => {
+        const cols = row.querySelectorAll('th');
+        const rowData = [];
+        cols.forEach(col => {
+          const colspan = col.getAttribute('colspan') || 1;
+          const rowspan = col.getAttribute('rowspan') || 1;
+          rowData.push(col.textContent.trim());
+          // Add empty cells for colspan
+          for (let i = 1; i < colspan; i++) {
+            rowData.push('');
+          }
+        });
+        csv.push(rowData.join(','));
+      });
+      
+      // Get body
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(row => {
+        const cols = row.querySelectorAll('td');
+        const rowData = [];
+        cols.forEach(col => {
+          rowData.push(col.textContent.trim());
+        });
+        csv.push(rowData.join(','));
+      });
+      
+      // Create download
+      const csvContent = csv.join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      const now = new Date();
+      const filename = `Laporan_RL35_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Export Rekap to Excel
+    function exportRekapToExcel() {
+      const table = document.getElementById('rekap-table');
+      let csv = [];
+      
+      // Get headers
+      const headerRow = table.querySelector('thead tr');
+      const headerCols = headerRow.querySelectorAll('th');
+      const headerData = [];
+      headerCols.forEach(col => {
+        headerData.push(col.textContent.trim());
+      });
+      csv.push(headerData.join(','));
+      
+      // Get body
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(row => {
+        const cols = row.querySelectorAll('td');
+        const rowData = [];
+        cols.forEach(col => {
+          rowData.push(col.textContent.trim());
+        });
+        csv.push(rowData.join(','));
+      });
+      
+      // Create download
+      const csvContent = csv.join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      const now = new Date();
+      const filename = `Rekap_Pelayanan_Bulanan_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Toggle filter panel
+    function toggleFilterPanel() {
+      const panel = document.getElementById('filter-panel');
+      const icon = document.getElementById('filter-toggle-icon');
+      const text = document.getElementById('filter-toggle-text');
+      
+      filterPanelExpanded = !filterPanelExpanded;
+      
+      if (filterPanelExpanded) {
+        panel.classList.remove('filter-panel-collapsed');
+        panel.classList.add('filter-panel-expanded');
+        icon.style.transform = 'rotate(0deg)';
+        text.textContent = 'Sembunyikan';
+      } else {
+        panel.classList.remove('filter-panel-expanded');
+        panel.classList.add('filter-panel-collapsed');
+        icon.style.transform = 'rotate(-90deg)';
+        text.textContent = 'Tampilkan';
+      }
+    }
+
+    // Populate filter options
+    function populateFilterOptions() {
+      // Populate Pelayanan
+      const pelayananSet = new Set(allData.map(item => item.pelayanan).filter(Boolean));
+      const pelayananSelect = document.getElementById('filter-pelayanan');
+      pelayananSelect.innerHTML = '<option value="">Semua Pelayanan</option>';
+      Array.from(pelayananSet).sort().forEach(pelayanan => {
+        pelayananSelect.innerHTML += `<option value="${pelayanan}">${pelayanan}</option>`;
+      });
+
+      // Populate Jenis Kegiatan
+      const kegiatanSet = new Set(allData.map(item => item.jenisKegiatan).filter(Boolean));
+      const kegiatanSelect = document.getElementById('filter-kegiatan');
+      kegiatanSelect.innerHTML = '<option value="">Semua Jenis Kegiatan</option>';
+      Array.from(kegiatanSet).sort().forEach(kegiatan => {
+        kegiatanSelect.innerHTML += `<option value="${kegiatan}">${kegiatan}</option>`;
+      });
+
+      // Populate Filter Bulan - combined from both data sources
+      const monthYearSet = new Set();
+      
+      // Add months from allData (Detail Kunjungan)
+      allData.forEach(item => {
+        const date = parseDate(item.tanggal);
+        const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        monthYearSet.add(monthYear);
+      });
+      
+      // Add months from rekapData (Rekap Pelayanan Bulanan)
+      rekapData.forEach(item => {
+        const periode = item.periode.trim();
+        // Parse periode format: "Januari 2024" or "Mei 2025"
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const parts = periode.split(/\s+/);
+        const monthName = parts[0];
+        const year = parts[parts.length - 1];
+        const monthIndex = monthNames.indexOf(monthName);
+        
+        if (monthIndex !== -1 && !isNaN(parseInt(year))) {
+          const monthYear = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+          monthYearSet.add(monthYear);
+        }
+      });
+
+      const sortedMonths = Array.from(monthYearSet).sort().reverse();
+      const bulanSelect = document.getElementById('filter-bulan');
+      bulanSelect.innerHTML = '<option value="">Semua Bulan</option>';
+      
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      
+      sortedMonths.forEach(monthYear => {
+        const [year, month] = monthYear.split('-');
+        const monthName = monthNames[parseInt(month) - 1];
+        bulanSelect.innerHTML += `<option value="${monthYear}">${monthName} ${year}</option>`;
+      });
+    }
+
+    // Handle periode change
+    function handlePeriodeChange() {
+      const periode = document.getElementById('filter-periode').value;
+      if (periode && periode !== 'custom') {
+        document.getElementById('filter-bulan').value = '';
+      }
+      applyFilters();
+    }
+
+    // Helper function to normalize periode format (used by multiple functions)
+    function normalizePeriode(periodeStr) {
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const parts = periodeStr.trim().split(/\s+/);
+      
+      // Handle different formats: "Januari 2024", "Mei2025", "Mei 2025", etc.
+      let monthName = '';
+      let year = '';
+      
+      for (let part of parts) {
+        // Check if part contains a month name
+        for (let mName of monthNames) {
+          if (part.includes(mName)) {
+            monthName = mName;
+            // Extract year from same part if present
+            const yearMatch = part.match(/\d{4}/);
+            if (yearMatch) {
+              year = yearMatch[0];
+            }
+            break;
+          }
+        }
+        
+        // Check if part is a year
+        if (/^\d{4}$/.test(part)) {
+          year = part;
+        }
+      }
+      
+      return { monthName, year };
+    }
+
+    // Apply filters
+    function applyFilters() {
+      const periode = document.getElementById('filter-periode').value;
+      const bulan = document.getElementById('filter-bulan').value;
+      const startDate = document.getElementById('filter-start-date').value;
+      const endDate = document.getElementById('filter-end-date').value;
+      const asal = document.getElementById('filter-asal').value;
+      const pelayanan = document.getElementById('filter-pelayanan').value;
+      const kegiatan = document.getElementById('filter-kegiatan').value;
+      const gender = document.getElementById('filter-gender').value;
+
+      filteredData = allData.filter(item => {
+        // Date filter
+        if (periode || bulan || startDate || endDate) {
+          const itemDate = parseDate(item.tanggal);
+          const today = new Date();
+          
+          if (periode === 'hari-ini') {
+            const todayStr = formatDate(today);
+            if (item.tanggal !== todayStr) return false;
+          } else if (periode === '7-hari') {
+            const sevenDaysAgo = new Date(today);
+            sevenDaysAgo.setDate(today.getDate() - 7);
+            if (itemDate < sevenDaysAgo) return false;
+          } else if (periode === '30-hari') {
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+            if (itemDate < thirtyDaysAgo) return false;
+          } else if (periode === 'bulan-ini') {
+            if (itemDate.getMonth() !== today.getMonth() || itemDate.getFullYear() !== today.getFullYear()) {
+              return false;
+            }
+          } else if (periode === 'custom') {
+            if (startDate) {
+              const start = new Date(startDate);
+              if (itemDate < start) return false;
+            }
+            if (endDate) {
+              const end = new Date(endDate);
+              if (itemDate > end) return false;
+            }
+          }
+          
+          // Filter Bulan
+          if (bulan && !periode) {
+            const [year, month] = bulan.split('-');
+            if (itemDate.getFullYear() !== parseInt(year) || (itemDate.getMonth() + 1) !== parseInt(month)) {
+              return false;
+            }
+          }
+        }
+
+        // Asal filter
+        if (asal && !item.asal.includes(asal)) return false;
+
+        // Pelayanan filter
+        if (pelayanan && item.pelayanan !== pelayanan) return false;
+
+        // Kegiatan filter
+        if (kegiatan && item.jenisKegiatan !== kegiatan) return false;
+
+        // Gender filter
+        if (gender && item.gender !== gender) return false;
+
+        return true;
+      });
+      
+      // Apply filters to rekap data with flexible matching
+      filteredRekapData = rekapData.filter(item => {
+        const normalizedItemPeriode = normalizePeriode(item.periode);
+        
+        // Filter by month (if selected) - LOCKED untuk rekap
+        if (bulan && !periode) {
+          const [year, month] = bulan.split('-');
+          const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const monthName = monthNames[parseInt(month) - 1];
+          
+          // Match normalized periode - STRICT MATCH untuk rekap
+          if (normalizedItemPeriode.monthName !== monthName || normalizedItemPeriode.year !== year) {
+            return false;
+          }
+        }
+        
+        // Filter by "bulan ini" periode
+        if (periode === 'bulan-ini') {
+          const today = new Date();
+          const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const currentMonth = monthNames[today.getMonth()];
+          const currentYear = today.getFullYear().toString();
+          
+          // Match normalized periode
+          if (normalizedItemPeriode.monthName !== currentMonth || normalizedItemPeriode.year !== currentYear) {
+            return false;
+          }
+        }
+        
+        // Filter by pelayanan
+        if (pelayanan && item.pelayanan.trim() !== pelayanan.trim()) return false;
+        
+        // Filter by jenis kegiatan
+        if (kegiatan && item.jenisKegiatan.trim() !== kegiatan.trim()) return false;
+        
+        return true;
+      });
+
+      searchFilteredData = [...filteredData];
+      updateActiveFilters();
+      updateDashboard();
+      
+      // Update laporan report if on laporan tab
+      if (currentTab === 'laporan') {
+        generateRL35Report();
+      }
+      
+      // Update rekap report if on rekap tab
+      if (currentTab === 'rekap') {
+        generateRekapReport();
+      }
+    }
+
+    // Update active filters display
+    function updateActiveFilters() {
+      const container = document.getElementById('active-filters');
+      const badges = [];
+
+      const periode = document.getElementById('filter-periode').value;
+      const bulan = document.getElementById('filter-bulan').value;
+      const startDate = document.getElementById('filter-start-date').value;
+      const endDate = document.getElementById('filter-end-date').value;
+      const asal = document.getElementById('filter-asal').value;
+      const pelayanan = document.getElementById('filter-pelayanan').value;
+      const kegiatan = document.getElementById('filter-kegiatan').value;
+      const gender = document.getElementById('filter-gender').value;
+
+      if (periode && periode !== 'custom') {
+        const labels = {
+          'hari-ini': 'Hari Ini',
+          '7-hari': '7 Hari Terakhir',
+          '30-hari': '30 Hari Terakhir',
+          'bulan-ini': 'Bulan Ini'
+        };
+        badges.push(`<div class="filter-badge">📅 ${labels[periode]} <button onclick="document.getElementById('filter-periode').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (bulan && !periode) {
+        const [year, month] = bulan.split('-');
+        const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const monthName = monthNames[parseInt(month) - 1];
+        badges.push(`<div class="filter-badge">📆 ${monthName} ${year} <button onclick="document.getElementById('filter-bulan').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (periode === 'custom' && (startDate || endDate)) {
+        const range = `${startDate || '...'} - ${endDate || '...'}`;
+        badges.push(`<div class="filter-badge">📆 ${range} <button onclick="document.getElementById('filter-start-date').value=''; document.getElementById('filter-end-date').value=''; document.getElementById('filter-periode').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (asal) {
+        const label = asal.includes('DALAM') ? 'Dalam Kab' : 'Luar Kab';
+        badges.push(`<div class="filter-badge">🏘️ ${label} <button onclick="document.getElementById('filter-asal').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (pelayanan) {
+        const shortLabel = pelayanan.length > 25 ? pelayanan.substring(0, 25) + '...' : pelayanan;
+        badges.push(`<div class="filter-badge">🏥 ${shortLabel} <button onclick="document.getElementById('filter-pelayanan').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (kegiatan) {
+        const shortLabel = kegiatan.length > 20 ? kegiatan.substring(0, 20) + '...' : kegiatan;
+        badges.push(`<div class="filter-badge">📋 ${shortLabel} <button onclick="document.getElementById('filter-kegiatan').value=''; applyFilters();">×</button></div>`);
+      }
+
+      if (gender) {
+        const label = gender === 'L' ? 'Laki-laki' : 'Perempuan';
+        badges.push(`<div class="filter-badge">👤 ${label} <button onclick="document.getElementById('filter-gender').value=''; applyFilters();">×</button></div>`);
+      }
+
+      container.innerHTML = badges.length > 0 ? badges.join('') : '<span class="text-sm text-gray-500">Belum ada filter aktif</span>';
+    }
+
+    // Reset filters
+    function resetFilters() {
+      document.getElementById('filter-periode').value = '';
+      document.getElementById('filter-bulan').value = '';
+      document.getElementById('filter-start-date').value = '';
+      document.getElementById('filter-end-date').value = '';
+      document.getElementById('filter-asal').value = '';
+      document.getElementById('filter-pelayanan').value = '';
+      document.getElementById('filter-kegiatan').value = '';
+      document.getElementById('filter-gender').value = '';
+      document.getElementById('search-input').value = '';
+      
+      filteredData = [...allData];
+      searchFilteredData = [...allData];
+      filteredRekapData = [...rekapData];
+      updateActiveFilters();
+      updateDashboard();
+      
+      // Update reports if on those tabs
+      if (currentTab === 'laporan') {
+        generateRL35Report();
+      }
+      if (currentTab === 'rekap') {
+        generateRekapReport();
+      }
+    }
+
+    // Search table
+    function searchTable() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      
+      if (searchTerm === '') {
+        searchFilteredData = [...filteredData];
+      } else {
+        searchFilteredData = filteredData.filter(item => 
+          item.tanggal.toLowerCase().includes(searchTerm) || 
+          item.asal.toLowerCase().includes(searchTerm) ||
+          item.pelayanan.toLowerCase().includes(searchTerm) ||
+          item.jenisKegiatan.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      updateDashboard();
+      
+      // Update laporan if on that tab
+      if (currentTab === 'laporan') {
+        generateRL35Report();
+      }
+    }
+
+    // Fetch data from Google Sheet
+    async function fetchData() {
+      const refreshIcon = document.getElementById('refresh-icon');
+      refreshIcon.style.animation = 'spin 0.8s linear infinite';
+
+      try {
+        // Fetch main data
+        const response = await fetch(CSV_URL);
+        const csvText = await response.text();
+        const parsedData = parseCSV(csvText);
+        
+        allData = parsedData.map(row => ({
+          tanggal: row['Tanggal'] || row['TANGGAL'] || '',
+          pelayanan: row['Pelayanan'] || row['PELAYANAN'] || '',
+          jenisKegiatan: row['Jenis Kegiatan'] || row['JENIS KEGIATAN'] || '',
+          asal: row['ASAL PASIEN'] || row['Asal Pasien'] || '',
+          gender: row['Jenis Kelamin'] || row['JENIS KELAMIN'] || '',
+          total: parseInt(row['Total'] || row['TOTAL'] || 0)
+        }));
+
+        // Fetch rekap data
+        const rekapResponse = await fetch(REKAP_CSV_URL);
+        const rekapCsvText = await rekapResponse.text();
+        const parsedRekapData = parseCSV(rekapCsvText);
+        
+        rekapData = parsedRekapData.map(row => ({
+          periode: row['Periode'] || row['PERIODE'] || '',
+          pelayanan: row['Pelayanan'] || row['PELAYANAN'] || '',
+          jenisKegiatan: row['Jenis Kegiatan'] || row['JENIS KEGIATAN'] || '',
+          hariBuka: parseInt(row['Jumlah Hari Buka'] || row['JUMLAH HARI BUKA'] || 0),
+          hariTutup: parseInt(row['Jumlah Hari Tutup'] || row['JUMLAH HARI TUTUP'] || 0),
+          totalHari: parseInt(row['Total Hari Sebulan'] || row['TOTAL HARI SEBULAN'] || 0)
+        }));
+
+        filteredData = [...allData];
+        searchFilteredData = [...allData];
+        filteredRekapData = [...rekapData];
+        
+        populateFilterOptions();
+        populateRekapFilterOptions();
+        updateActiveFilters();
+        updateDashboard();
+        updateLastUpdateTime();
+        
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        showError();
+      } finally {
+        setTimeout(() => {
+          refreshIcon.style.animation = '';
+        }, 800);
+      }
+    }
+
+    // Show error message
+    function showError() {
+      const loadingState = document.getElementById('loading-state');
+      loadingState.innerHTML = `
+        <div class="text-center py-20">
+          <div class="text-6xl mb-4">⚠️</div>
+          <p class="text-white text-xl mb-4 font-semibold">Gagal memuat data</p>
+          <button onclick="fetchData()" class="bg-white text-gray-800 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100 transition shadow-lg">
+            Coba Lagi
+          </button>
+        </div>
+      `;
+    }
+
+    // Update dashboard
+    function updateDashboard() {
+      const { byDate, byGender, byAsal } = processData();
+      const totalVisits = byGender.L + byGender.P;
+      const uniqueDates = Object.keys(byDate).length;
+
+      document.getElementById('total-visits').textContent = totalVisits;
+      document.getElementById('dalam-kab').textContent = byAsal.DALAM;
+      document.getElementById('luar-kab').textContent = byAsal.LUAR;
+      document.getElementById('avg-per-day').textContent = uniqueDates > 0 ? Math.round(totalVisits / uniqueDates) : 0;
+
+      const dalamPercent = totalVisits > 0 ? ((byAsal.DALAM / totalVisits) * 100).toFixed(1) : 0;
+      const luarPercent = totalVisits > 0 ? ((byAsal.LUAR / totalVisits) * 100).toFixed(1) : 0;
+      
+      document.getElementById('dalam-percent').textContent = `${dalamPercent}% dari total`;
+      document.getElementById('luar-percent').textContent = `${luarPercent}% dari total`;
+      document.getElementById('dalam-progress').style.width = `${dalamPercent}%`;
+      document.getElementById('luar-progress').style.width = `${luarPercent}%`;
+
+      renderDateChart(byDate);
+      renderGenderChart(byGender, totalVisits);
+      renderTable();
+    }
+
+    // Process data
+    function processData() {
+      const byDate = {};
+      const byGender = { L: 0, P: 0 };
+      const byAsal = { DALAM: 0, LUAR: 0 };
+
+      searchFilteredData.forEach(item => {
+        if (!byDate[item.tanggal]) {
+          byDate[item.tanggal] = { dalam: 0, luar: 0 };
+        }
+        
+        if (item.asal.includes('DALAM')) {
+          byDate[item.tanggal].dalam += item.total;
+          byAsal.DALAM += item.total;
+        } else {
+          byDate[item.tanggal].luar += item.total;
+          byAsal.LUAR += item.total;
+        }
+        
+        byGender[item.gender] = (byGender[item.gender] || 0) + item.total;
+      });
+
+      return { byDate, byGender, byAsal };
+    }
+
+    // Render date chart
+    function renderDateChart(byDate) {
+      const maxValue = Math.max(...Object.values(byDate).map(d => d.dalam + d.luar), 1);
+      const sortedDates = Object.keys(byDate).sort((a, b) => {
+        return parseDate(a) - parseDate(b);
+      });
+
+      const chartHTML = sortedDates.map(date => {
+        const values = byDate[date];
+        const total = values.dalam + values.luar;
+        const dalamWidth = (values.dalam / maxValue) * 100;
+        const luarWidth = (values.luar / maxValue) * 100;
+        
+        return `
+          <div class="group">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs sm:text-sm font-semibold text-gray-700">${date}</span>
+              <span class="text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-2 sm:px-3 py-1 rounded-full">${total}</span>
+            </div>
+            <div class="flex gap-1">
+              <div class="chart-bar rounded-lg shadow-sm cursor-pointer" 
+                   style="width: ${dalamWidth}%; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); height: 32px;"
+                   onmouseenter="showTooltip(event, 'Dalam Kab: ${values.dalam}')"
+                   onmouseleave="hideTooltip()">
+              </div>
+              <div class="chart-bar rounded-lg shadow-sm cursor-pointer" 
+                   style="width: ${luarWidth}%; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); height: 32px;"
+                   onmouseenter="showTooltip(event, 'Luar Kab: ${values.luar}')"
+                   onmouseleave="hideTooltip()">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('date-chart').innerHTML = chartHTML || '<p class="text-gray-500 text-center py-8">Tidak ada data</p>';
+    }
+
+    // Render gender chart
+    function renderGenderChart(byGender, totalVisits) {
+      const maleCount = byGender.L || 0;
+      const femaleCount = byGender.P || 0;
+      const malePercent = totalVisits > 0 ? ((maleCount / totalVisits) * 100).toFixed(1) : 0;
+      const femalePercent = totalVisits > 0 ? ((femaleCount / totalVisits) * 100).toFixed(1) : 0;
+      
+      const circumference = 2 * Math.PI * 35;
+      const maleArc = (malePercent / 100) * circumference;
+      const femaleArc = (femalePercent / 100) * circumference;
+      
+      document.getElementById('male-arc').setAttribute('stroke-dasharray', `${maleArc} ${circumference}`);
+      document.getElementById('female-arc').setAttribute('stroke-dasharray', `${femaleArc} ${circumference}`);
+      document.getElementById('female-arc').setAttribute('stroke-dashoffset', -maleArc);
+      
+      document.getElementById('total-gender').textContent = totalVisits;
+      document.getElementById('male-count').textContent = maleCount;
+      document.getElementById('female-count').textContent = femaleCount;
+      document.getElementById('male-percent').textContent = `${malePercent}%`;
+      document.getElementById('female-percent').textContent = `${femalePercent}%`;
+    }
+
+    // Render table
+    function renderTable() {
+      const tableData = {};
+      
+      searchFilteredData.forEach(item => {
+        const key = `${item.tanggal}-${item.pelayanan}-${item.jenisKegiatan}-${item.asal}`;
+        if (!tableData[key]) {
+          tableData[key] = { tanggal: item.tanggal, pelayanan: item.pelayanan, jenisKegiatan: item.jenisKegiatan, asal: item.asal, L: 0, P: 0 };
+        }
+        tableData[key][item.gender] = (tableData[key][item.gender] || 0) + item.total;
+      });
+
+      const rows = Object.values(tableData);
+      const tableHTML = rows.map((row, index) => {
+        const bgColor = index % 2 === 0 ? '#f9fafb' : '#ffffff';
+        const total = row.L + row.P;
+        const badgeColor = row.asal.includes('DALAM') ? 
+          'background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); color: #1e40af;' : 
+          'background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); color: #6b21a8;';
+        
+        const shortAsal = row.asal.includes('DALAM') ? 'Dalam Kab' : 'Luar Kab';
+        const shortPelayanan = row.pelayanan.length > 20 ? row.pelayanan.substring(0, 20) + '...' : row.pelayanan;
+        
+        return `
+          <tr style="background-color: ${bgColor};" class="hover:bg-gray-100 transition">
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-gray-700 font-medium text-xs sm:text-sm lg:text-base whitespace-nowrap">${row.tanggal}</td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-gray-700 text-xs sm:text-sm lg:text-base" title="${row.pelayanan}">${shortPelayanan}</td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-gray-700 text-xs sm:text-sm hidden lg:table-cell">${row.jenisKegiatan}</td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4">
+              <span class="inline-block px-2 py-1 sm:px-3 rounded-full text-xs sm:text-sm font-semibold" style="${badgeColor}">
+                ${shortAsal}
+              </span>
+            </td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-center font-bold text-blue-700 text-xs sm:text-sm lg:text-base">${row.L}</td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-center font-bold text-pink-700 text-xs sm:text-sm lg:text-base">${row.P}</td>
+            <td class="py-2 px-2 sm:py-3 sm:px-4 text-center">
+              <span class="inline-block px-2 py-1 sm:px-3 rounded-full text-xs sm:text-sm lg:text-base font-bold bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
+                ${total}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('data-table').innerHTML = tableHTML || '<tr><td colspan="7" class="text-center py-6 sm:py-8 text-gray-500 text-xs sm:text-sm">Tidak ada data ditemukan</td></tr>';
+      document.getElementById('showing-count').textContent = rows.length;
+      document.getElementById('total-count').textContent = allData.length;
+    }
+
+    // Tooltip functions
+    function showTooltip(event, text) {
+      const tooltip = document.getElementById('tooltip');
+      tooltip.textContent = text;
+      tooltip.style.opacity = '1';
+      tooltip.style.left = event.pageX + 10 + 'px';
+      tooltip.style.top = event.pageY - 30 + 'px';
+    }
+
+    function hideTooltip() {
+      document.getElementById('tooltip').style.opacity = '0';
+    }
+
+    // Update last update time
+    function updateLastUpdateTime() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('last-update').textContent = `Update: ${timeString}`;
+    }
+
+    // Populate rekap filter options
+    function populateRekapFilterOptions() {
+      const rekapBulanSet = new Set();
+      
+      rekapData.forEach(item => {
+        const periode = item.periode.trim();
+        rekapBulanSet.add(periode);
+      });
+      
+      const sortedPeriodes = Array.from(rekapBulanSet).sort();
+      const rekapBulanSelect = document.getElementById('rekap-filter-bulan');
+      rekapBulanSelect.innerHTML = '<option value="">Semua Periode</option>';
+      
+      sortedPeriodes.forEach(periode => {
+        rekapBulanSelect.innerHTML += `<option value="${periode}">${periode}</option>`;
+      });
+    }
+    
+    // Apply rekap filters (independent from main filters)
+    function applyRekapFilters() {
+      const bulan = document.getElementById('rekap-filter-bulan').value;
+      const startDate = document.getElementById('rekap-filter-start').value;
+      const endDate = document.getElementById('rekap-filter-end').value;
+      
+      filteredRekapData = rekapData.filter(item => {
+        // Filter by periode/bulan
+        if (bulan && bulan.trim() !== '') {
+          const itemPeriode = item.periode.trim();
+          const filterPeriode = bulan.trim();
+          
+          // Direct comparison - exact match
+          if (itemPeriode !== filterPeriode) {
+            return false;
+          }
+        }
+        
+        // Filter by date range (if provided) - only if bulan is not selected
+        if (!bulan && (startDate || endDate)) {
+          // Parse periode to get a representative date (first day of the month)
+          const normalized = normalizePeriode(item.periode);
+          const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const monthIndex = monthNames.indexOf(normalized.monthName);
+          
+          if (monthIndex !== -1 && normalized.year) {
+            const itemDate = new Date(parseInt(normalized.year), monthIndex, 1);
+            
+            if (startDate) {
+              const start = new Date(startDate);
+              start.setDate(1); // Set to first day of month
+              if (itemDate < start) return false;
+            }
+            
+            if (endDate) {
+              const end = new Date(endDate);
+              end.setDate(1); // Set to first day of month
+              if (itemDate > end) return false;
+            }
+          }
+        }
+        
+        return true;
+      });
+      
+      generateRekapReport();
+    }
+    
+    // Reset rekap filters
+    function resetRekapFilters() {
+      document.getElementById('rekap-filter-bulan').value = '';
+      document.getElementById('rekap-filter-start').value = '';
+      document.getElementById('rekap-filter-end').value = '';
+      
+      filteredRekapData = [...rekapData];
+      generateRekapReport();
+    }
+
+    // Generate Rekap Report
+    function generateRekapReport() {
+      const rowsLimit = document.getElementById('rekap-rows-filter').value;
+      
+      // Update scroll container class based on selected rows
+      const container = document.getElementById('rekap-table-container');
+      container.className = `rekap-table-scroll rows-${rowsLimit}`;
+      
+      const rows = filteredRekapData.map((item, index) => {
+        const bgColor = index % 2 === 0 ? '#f9fafb' : '#ffffff';
+        return `
+          <tr style="background-color: ${bgColor};">
+            <td class="text-center font-semibold text-gray-700">${index + 1}</td>
+            <td class="text-center">
+              <span class="inline-block px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-purple-100 to-blue-100 text-purple-700">
+                ${item.periode}
+              </span>
+            </td>
+            <td class="jenis-kegiatan-col">${item.pelayanan}</td>
+            <td class="jenis-kegiatan-col">${item.jenisKegiatan}</td>
+            <td class="text-center font-bold text-green-700">${item.hariBuka}</td>
+            <td class="text-center font-bold text-red-700">${item.hariTutup}</td>
+            <td class="text-center font-bold text-blue-700">${item.totalHari}</td>
+          </tr>
+        `;
+      });
+      
+      // Calculate total and average
+      const totalHariBuka = filteredRekapData.reduce((sum, item) => sum + item.hariBuka, 0);
+      const totalHariTutup = filteredRekapData.reduce((sum, item) => sum + item.hariTutup, 0);
+      const totalHari = filteredRekapData.reduce((sum, item) => sum + item.totalHari, 0);
+      
+      // Count unique pelayanan per periode for average calculation
+      const pelayananPerPeriode = {};
+      filteredRekapData.forEach(item => {
+        if (!pelayananPerPeriode[item.periode]) {
+          pelayananPerPeriode[item.periode] = new Set();
+        }
+        pelayananPerPeriode[item.periode].add(item.pelayanan);
+      });
+      
+      // Calculate average hari buka per periode
+      let totalAverage = 0;
+      let periodeCount = 0;
+      Object.keys(pelayananPerPeriode).forEach(periode => {
+        const hariBukaForPeriode = filteredRekapData
+          .filter(item => item.periode === periode)
+          .reduce((sum, item) => sum + item.hariBuka, 0);
+        const pelayananCount = pelayananPerPeriode[periode].size;
+        if (pelayananCount > 0) {
+          totalAverage += hariBukaForPeriode / pelayananCount;
+          periodeCount++;
+        }
+      });
+      
+      const averageHariBuka = periodeCount > 0 ? (totalAverage / periodeCount).toFixed(1) : 0;
+      const jumlahPelayanan = filteredRekapData.length;
+      
+      rows.push(`
+        <tr class="total-row" style="position: sticky; bottom: 40px; z-index: 5;">
+          <td colspan="4" class="text-center"><strong>TOTAL</strong></td>
+          <td class="text-center"><strong>${totalHariBuka}</strong></td>
+          <td class="text-center"><strong>${totalHariTutup}</strong></td>
+          <td class="text-center"><strong>${totalHari}</strong></td>
+        </tr>
+      `);
+      
+      rows.push(`
+        <tr style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important; font-weight: bold; position: sticky; bottom: 0; z-index: 5;">
+          <td colspan="4" class="text-center"><strong>RATA-RATA HARI BUKA</strong></td>
+          <td class="text-center" style="font-size: 1.1em; color: #15803d;"><strong>${averageHariBuka}</strong></td>
+          <td colspan="2" class="text-center text-xs" style="color: #6b7280;">
+            <em>${jumlahPelayanan} pelayanan</em>
+          </td>
+        </tr>
+      `);
+      
+      document.getElementById('rekap-body').innerHTML = rows.join('');
+      
+      // Update showing count
+      document.getElementById('rekap-showing-count').textContent = filteredRekapData.length;
+      document.getElementById('rekap-total-count').textContent = rekapData.length;
+    }
+
+    // Auto refresh
+    function startAutoRefresh() {
+      autoRefreshInterval = setInterval(() => {
+        fetchData();
+      }, 600000);
+    }
+
+    // Initialize Element SDK
+    async function onConfigChange(config) {
+      document.getElementById('dashboard-title').textContent = config.dashboard_title || defaultConfig.dashboard_title;
+      document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+      document.getElementById('refresh-info').textContent = config.refresh_info || defaultConfig.refresh_info;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['dashboard_title', config.dashboard_title || defaultConfig.dashboard_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle],
+          ['refresh_info', config.refresh_info || defaultConfig.refresh_info]
+        ])
+      });
+    }
+
+    // Search on Enter key
+    document.getElementById('search-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        searchTable();
+      }
+    });
+
+    // Initial load
+    fetchData();
+    startAutoRefresh();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bae0252771b7e32',t:'MTc2Nzg5OTU3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
